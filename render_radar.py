@@ -17,15 +17,15 @@ try:
 except Exception:
     font_title = font_sub = font_mono = font_mono_sm = ImageFont.load_default()
 
-# 2. Fetch live flights near Battersea Park (51.479, -0.156) within ~15 nm
+# 2. Fetch live flights near Battersea Park (51.479, -0.156) within 25 nm
 LAT, LON = 51.479, -0.156
 flights = []
 try:
-    url = f"https://api.adsb.fi/v2/lat/{LAT}/lon/{LON}/dist/15"
+    url = f"https://opendata.adsb.fi/api/v2/lat/{LAT}/lon/{LON}/dist/25"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=15) as resp:
         data = json.loads(resp.read().decode())
-        for ac in data.get("ac", []):
+        for ac in (data.get("ac") or data.get("aircraft") or []):
             callsign = (ac.get("flight") or "").strip()
             alt = ac.get("alt_baro")
             gs = ac.get("gs")
